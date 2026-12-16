@@ -1575,6 +1575,12 @@ int main(int argc, char **argv) {
                                settings.value("voice_show_panel"), true),
                            true, "voice_show_panel"),
                     74),
+                row("语音输入框内嵌预编辑",
+                    "录音期间在当前输入框实时显示中间结果；关闭后仅在识别完成时一次性上屏，可避免富文本或 Wayland 浏览器重复文本和光标错位。",
+                    toggle(wetype::settingBool(
+                               settings.value("voice_inline_preedit"), true),
+                           true, "voice_inline_preedit"),
+                    78),
                 row("语音智能整理", "仅原版在线识别可用",
                     polishToggle,
                     64)}));

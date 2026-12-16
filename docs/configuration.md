@@ -83,6 +83,7 @@ VS Code、Code OSS、VSCodium 和应用明确标记为“禁止拼写检查”�
 | 语音智能整理 | 仅在线模式交给原版引擎的 aggressive polish，字段 `voice_smart_polish`；本地模式保留偏好并禁用该控件。 |
 | 识别后复制到剪贴板 | 默认开启，字段 `voice_copy_to_clipboard`。仅复制当前聚焦会话确认接收的最终结果，详见[流式语音输入](voice-input.md#提交与剪贴板)。 |
 | 显示语音状态面板 | 默认开启，字段 `voice_show_panel`。控制 Fcitx 候选面板是否显示语音进度和非内嵌预编辑。错误提示、输入框内嵌预编辑、上屏、剪贴板复制和 `voice-inbox.json` 都照常工作。 |
+| 语音输入框内嵌预编辑 | 默认开启，字段 `voice_inline_preedit`。控制语音识别期间是否把中间结果写入目标应用的输入框内嵌预编辑；关闭后仅在识别结束时一次性提交最终文本，配合 `voice_show_panel` 或外部悬浮 HUD 使用可避免网页富文本输入框与 Wayland `text-input-v3` 下的预编辑重复或光标错位。 |
 | 快捷键 | 启动语音 `voice_launch_key`，按住说话 `voice_hold_key`，默认值见下表。 |
 
 ## 快捷键
