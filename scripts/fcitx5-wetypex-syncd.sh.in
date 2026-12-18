@@ -46,7 +46,7 @@ def call(*arguments):
     try:
         result = subprocess.run([account_tool, *arguments], capture_output=True,
                                 text=True, timeout=35)
-    except (OSError, subprocess.TimeoutExpired, UnicodeError):
+    except (OSError, subprocess.TimeoutExpired, UnicodeError, ValueError):
         return {"ok": False}
     if not result.stdout:
         return {"ok": False}
@@ -327,8 +327,19 @@ def clipboard_command(arguments, environment, input=None):
     try:
         return subprocess.run(arguments, capture_output=True, timeout=4,
                               env=environment, input=input)
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, subprocess.TimeoutExpired, ValueError):
         return None
+
+
+def _text_clipboard_item(data):
+    # Shell/POSIX argv transport for send-clipboard cannot carry NUL bytes.
+    if b"\x00" in data:
+        return None
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    return "text", data, hashlib.sha256(data).hexdigest()
 
 def _wl_clipboard_protocols(program, environment):
     """Match the installed tool, including old distributions' wl-clipboard."""
@@ -419,11 +430,7 @@ def _local_clipboard_silently(environment):
         return None
     text = clipboard_command([clipboard_helper, "--read-text"], x11)
     if text and text.returncode == 0 and 0 < len(text.stdout) <= 16384:
-        try:
-            text.stdout.decode("utf-8")
-        except UnicodeDecodeError:
-            return None
-        return "text", text.stdout, hashlib.sha256(text.stdout).hexdigest()
+        return _text_clipboard_item(text.stdout)
     if text is None or text.returncode != 1:
         _x11_environment_cache = None
         return None
@@ -470,11 +477,7 @@ def local_clipboard(environment):
             if result and result.returncode == 0 and len(result.stdout) <= 16384:
                 if not result.stdout:
                     return "empty", b"", hashlib.sha256(b"").hexdigest()
-                try:
-                    result.stdout.decode("utf-8")
-                except UnicodeDecodeError:
-                    return None
-                return "text", result.stdout, hashlib.sha256(result.stdout).hexdigest()
+                return _text_clipboard_item(result.stdout)
             return None
         return "empty", b"", hashlib.sha256(b"").hexdigest()
 
@@ -488,11 +491,7 @@ def local_clipboard(environment):
         return None
     text = clipboard_command([clipboard_helper, "--read-text"], environment)
     if text and text.returncode == 0 and 0 < len(text.stdout) <= 16384:
-        try:
-            text.stdout.decode("utf-8")
-        except UnicodeDecodeError:
-            return None
-        return "text", text.stdout, hashlib.sha256(text.stdout).hexdigest()
+        return _text_clipboard_item(text.stdout)
     if text is None or text.returncode != 1:
         return None
     return "empty", b"", hashlib.sha256(b"").hexdigest()
